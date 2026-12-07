@@ -14,6 +14,22 @@ The frozen SFT model supplied the errors for 511 preference pairs. For each sele
 
 Standard DPO learned from both answers. The supervised control learned from the correct answers alone. Both had the same sample order, learning-rate grid, and maximum update budget. Development-set selection chose DPO at step 8 with a learning rate of 0.00002 and the control at step 32 with a learning rate of 0.00008.
 
+### What the supervised control means
+
+The **correct-answer-only supervised control** (also called *chosen-only SFT continuation*, recorded as `chosen` in the code and metrics) continues training from the existing SFT adapter. It maximizes the likelihood of the verified correct completion in each of the same 511 preference pairs used by DPO.
+
+| Experimental arm | Starting point | Additional training |
+| --- | --- | --- |
+| Starting SFT (`sft`) | Selected SFT checkpoint | Retain the checkpoint as the baseline |
+| Supervised control (`chosen`) | The same SFT checkpoint | Learn the correct completions with a supervised likelihood objective |
+| Standard DPO (`dpo`) | The same SFT checkpoint | Learn from chosen/rejected pairs using the frozen SFT reference scores |
+
+For an illustrative prompt `2 + 3 = ?`, with chosen answer `5` and rejected answer `6`, the supervised control trains on `5`. DPO uses both answers to increase the preference for `5` over `6` relative to the reference model.
+
+The control tests whether preference optimization adds value beyond continued supervised learning on the same correct answers. The shared learning-rate grid and maximum update budget bound the comparison; development selection can choose different learning rates and update counts for the two branches. The control's 52.73% holdout and 43.46% public scores belong to this additional supervised-training branch.
+
+**中文说明：**监督对照组是在已有 SFT 模型上，只用这些偏好数据中的正确答案继续进行监督微调的比较分支。设置它是为了判断 DPO 相对于继续用正确答案训练，是否带来了额外收益。两条分支从同一个 SFT 检查点出发，采用相同的学习率候选范围和最大训练预算，分别在开发集上选择最终检查点。
+
 ## Results
 
 | Four-task mean accuracy | SFT | DPO | Correct-answer-only control | DPO minus SFT, paired 95% CI |

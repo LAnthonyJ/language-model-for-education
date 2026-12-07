@@ -15,6 +15,8 @@ The correct-answer-only continuation improved four-task holdout accuracy from **
 | New holdout · 768 prompts | 44.66% | 45.57% | **52.73%** |
 | Public suite · 13,680 prompts | 43.49% | 43.64% | **43.46%** |
 
+The **supervised control** is a further SFT continuation that learns only the correct (`chosen`) answers from the same preference pairs used by DPO. Both continuations start from the same SFT checkpoint. This comparison tests whether DPO adds value beyond further supervised learning on those answers. [Three-arm setup and example](docs/hard-pairs-v3-results/README.md#what-the-supervised-control-means)
+
 DPO's holdout gain was below the prespecified one-point target. Its public-suite change was +0.15 points with paired 95% interval [-0.35,+0.66]. The supervised control's public change was -0.03 points with paired 95% interval [-0.86, +0.80]. This is one training seed (42); independent-seed stability remains unmeasured. [Controlled comparison](docs/hard-pairs-v3-results/README.md) · [Published metrics](docs/hard-pairs-v3-results/metrics.json) · [Offline verification](docs/reproduce.md#2-verify-the-archived-headline-scores)
 
 The four-task mean covers practical reasoning, activity continuation, structured instructions and arithmetic. It measures task performance under the recorded protocols. General classroom tutoring, Chinese, multi-turn teaching and long-context use need separate evaluation. [Capability boundaries and their causes](docs/model-card.md)

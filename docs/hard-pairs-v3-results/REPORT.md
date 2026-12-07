@@ -10,6 +10,8 @@ The frozen SFT model supplied the errors for 511 preference pairs. For each sele
 
 Standard DPO learned from both answers. The supervised control learned from the correct answers alone. Both had the same sample order, learning-rate grid, and maximum update budget. Development-set selection chose DPO at step 8 with a learning rate of 0.00002 and the control at step 32 with a learning rate of 0.00008.
 
+See the [supervised-control definition, three-arm setup and example](README.md#what-the-supervised-control-means) for how continued supervised learning differs from the starting SFT and DPO branches.
+
 ## Results
 
 | Four-task mean accuracy | SFT | DPO | Correct-answer-only control | DPO minus SFT, paired 95% CI |
