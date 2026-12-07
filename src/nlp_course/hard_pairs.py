@@ -315,6 +315,19 @@ def run(cfg):
         print(split, result, flush=True)
 
 
+def public_result_path(root, result):
+    """Keep the frozen two-arm receipt when adding the supervised control."""
+    original = Path(root) / "public/results.json"
+    if original.exists() and "chosen" in result["scores"]:
+        prior = read(original)
+        if set(prior["scores"]) == {"sft", "dpo"}:
+            if (any(prior["scores"][arm] != result["scores"][arm] for arm in ("sft", "dpo"))
+                    or prior["dpo"] != result["dpo"]):
+                raise ValueError("Existing public baseline changed")
+            return Path(root) / "public/results-with-control.json"
+    return original
+
+
 def public(cfg, arms=("sft", "dpo", "chosen")):
     from langdetect import DetectorFactory
 
@@ -344,7 +357,8 @@ def public(cfg, arms=("sft", "dpo", "chosen")):
     if "chosen" in predictions:
         result["chosen_vs_sft"] = compare(predictions["sft"], predictions["chosen"], 0, True)
         result["chosen_vs_dpo"] = compare(predictions["dpo"], predictions["chosen"], 0, True)
-    freeze(root / "public/results.json", result)
+    destination = public_result_path(root, result)
+    freeze(destination, result)
 
 
 if __name__ == "__main__":

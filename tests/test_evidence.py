@@ -9,7 +9,7 @@ class EvidenceTests(unittest.TestCase):
     def test_published_outcomes_reproduce_scores(self):
         report = verify(Path(__file__).resolve().parents[1] / 'docs/hard-pairs-v3-results')
         self.assertAlmostEqual(report['holdout']['scores']['chosen']['mean'], 52.734375)
-        self.assertNotIn('chosen', report['public']['scores'])
+        self.assertAlmostEqual(report['public']['scores']['chosen']['mean'], 43.46237014437665)
 
     def test_duplicate_and_misaligned_items_are_rejected(self):
         rows = [dict(split='holdout', arm=arm, id=task, task=task, correct=arm == 'dpo')

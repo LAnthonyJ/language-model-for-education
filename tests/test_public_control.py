@@ -1,11 +1,13 @@
 """Exercise public comparison orchestration without GPU/model downloads."""
+import json
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from nlp_course.capability_data import digest
-from nlp_course.hard_pairs import public
+from nlp_course.hard_pairs import public, public_result_path
 from nlp_course.progression_stats import scores
 
 
@@ -45,3 +47,19 @@ class PublicControlTests(unittest.TestCase):
     def test_modified_adapter_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Locked adapter changed'):
             self.exercise(invalid_hash=True)
+
+
+class PublicReceiptTests(unittest.TestCase):
+    def test_three_arm_run_preserves_frozen_two_arm_receipt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = root / "public/results.json"
+            original.parent.mkdir()
+            baseline = {"scores": {"sft": {"mean": 40}, "dpo": {"mean": 41}}, "dpo": {"pp": 1}}
+            original.write_text(json.dumps(baseline), encoding="utf-8")
+            updated = {"scores": {**baseline["scores"], "chosen": {"mean": 45}}, "dpo": baseline["dpo"]}
+            self.assertEqual(public_result_path(root, updated), root / "public/results-with-control.json")
+            self.assertEqual(json.loads(original.read_text()), baseline)
+            updated["scores"]["sft"] = {"mean": 39}
+            with self.assertRaisesRegex(ValueError, "baseline changed"):
+                public_result_path(root, updated)

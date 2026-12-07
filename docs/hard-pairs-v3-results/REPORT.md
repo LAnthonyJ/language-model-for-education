@@ -15,10 +15,32 @@ Standard DPO learned from both answers. The supervised control learned from the 
 | Four-task mean accuracy | SFT | DPO | Correct-answer-only control | DPO minus SFT, paired 95% CI |
 | --- | ---: | ---: | ---: | --- |
 | New holdout, 768 prompts | 44.66% | 45.57% | 52.73% | +0.91 percentage points [+0.13, +1.82] |
-| Public suite, 13,680 prompts | 43.49% | 43.64% | Not evaluated | +0.15 percentage points [−0.35, +0.66] |
+| Public suite, 13,680 prompts | 43.49% | 43.64% | 43.46% | +0.15 percentage points [−0.35, +0.66] |
 
 On the holdout, DPO gained two net correct answers on PIQA and five on SVAMP. HellaSwag and the custom instruction task had zero net change. The gain fell below the prespecified one-point target, and the adjusted one-sided lower bound was zero. The supervised control exceeded DPO by 7.16 points (paired 95% CI +5.08 to +9.24).
 
 Answer extraction accounted for a substantial difference between the branches. Among the 192 SVAMP prompts, the scorer could not extract a unique valid number from 109 SFT responses, 102 DPO responses, and 29 control responses. These counts identify a formatting difference. Arithmetic correctness is assessed separately by comparing the extracted number to the reference.
 
 On the public suite, DPO changed accuracy by −0.27 points on PIQA, +0.06 on HellaSwag, +0.74 on strict IFEval, and +0.08 on GSM8K. SFT and DPO were evaluated on the same RTX 3060 after their weights were locked. The intervals describe variation across prompts for this seed and these checkpoints. [Per-task gains, losses, intervals, and weight hashes](metrics.json)
+
+## Completed public control evaluation
+
+On the full public suite, the control scored 43.46%: -0.03 percentage points versus SFT (paired 95% CI [-0.86, +0.80]) and -0.18 versus DPO (95% CI [-1.02, +0.65]). The paired interval does not establish a positive gain for these fixed checkpoints. All three arms used their preselected locked checkpoints and identical task panels/scoring settings on the RTX 3060. Existing SFT/DPO predictions were reused after their identities, scores and intervals were rechecked; only the missing control predictions were newly generated. These intervals describe question-sampling variation conditional on training seed 42; independent training-seed variation remains unmeasured.
+
+| Public task | Prompts | SFT | DPO | Correct-answer-only control | Control minus SFT |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PIQA | 1,838 | 69.97% | 69.70% | 69.70% | -0.27 pp |
+| HellaSwag | 10,042 | 52.29% | 52.35% | 51.94% | -0.35 pp |
+| IFEval (strict) | 541 | 19.78% | 20.52% | 19.41% | -0.37 pp |
+| GSM8K | 1,259 | 31.93% | 32.01% | 32.80% | +0.87 pp |
+
+Task sizes differ; the headline is the equally weighted mean of the four task accuracies, not pooled prompt accuracy. The control was selected on development data before this public run; it was not retrained or selected using the new scores. [Runtime and score receipt](metrics.json) records the evaluation source revision, config digest, device and software version.
+
+### Generation-budget diagnostics
+
+| Saved truncation flags | SFT | DPO | Correct-answer-only control |
+| --- | ---: | ---: | ---: |
+| IFEval | 40/541 | 40/541 | 37/541 |
+| GSM8K | 22/1259 | 23/1259 | 14/1259 |
+
+These flags are aggregated from the original local prediction records under the unchanged generation budgets (1,280 new tokens for IFEval, 384 for GSM8K). They identify generations that reached the effective token limit without EOS; they are not a separate correctness score or a causal explanation of every error. The compact outcome archive retains correctness decisions; it does not contain responses or truncation flags, so offline outcome verification does not independently verify this diagnostic.

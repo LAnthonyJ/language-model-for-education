@@ -6,22 +6,22 @@ A small-model research project on **verifiable English educational task adaptati
 
 [Model scope and limitations](docs/model-card.md) · [Run / verify / reproduce](docs/reproduce.md) · [Measurement reliability](docs/reliability.md) · [My contributions](docs/contributions.md)
 
-## Main finding: supervision helped more than DPO on this holdout
+## Main finding: holdout gains did not carry over to the public suite
 
-Starting from the same SFT checkpoint, the correct-answer-only supervised continuation improved four-task holdout accuracy from **44.66% to 52.73% (+8.07 percentage points)**. Standard DPO reached **45.57% (+0.91 points)**. Both branches used the same learning-rate grid and maximum update budget; checkpoints were selected using development data before opening the holdout.
+The correct-answer-only continuation improved four-task holdout accuracy from **44.66% to 52.73% (+8.07 percentage points)**, but reached **43.46%** on the public suite versus SFT **43.49%** (-0.03 points; paired 95% CI [-0.86, +0.80]). This public run did not establish a transferable gain. Standard DPO reached **45.57%** on the holdout and **43.64%** publicly. Both continuations started from the same SFT checkpoint and used the same learning-rate grid and maximum update budget; checkpoints were selected on development data before final evaluation.
 
 | Four-task macro accuracy | Starting SFT | Standard DPO | Correct-answer-only control |
 | --- | ---: | ---: | ---: |
 | New holdout · 768 prompts | 44.66% | 45.57% | **52.73%** |
-| Public suite · 13,680 prompts | 43.49% | 43.64% | **Not yet evaluated** |
+| Public suite · 13,680 prompts | 43.49% | 43.64% | **43.46%** |
 
-DPO's holdout gain was below the prespecified one-point target. Its public-suite change was +0.15 points with paired 95% interval [-0.35,+0.66]. The supervised control's stronger result is currently restricted to this holdout and seed 42. The public evaluation runner now supports the control, but no missing result is inferred. [Controlled comparison](docs/hard-pairs-v3-results/README.md) · [Published metrics](docs/hard-pairs-v3-results/metrics.json) · [Offline verification](docs/reproduce.md#2-verify-the-archived-headline-scores)
+DPO's holdout gain was below the prespecified one-point target. Its public-suite change was +0.15 points with paired 95% interval [-0.35,+0.66]. The supervised control's public change was -0.03 points with paired 95% interval [-0.86, +0.80]. This is one training seed (42); independent-seed stability remains unmeasured. [Controlled comparison](docs/hard-pairs-v3-results/README.md) · [Published metrics](docs/hard-pairs-v3-results/metrics.json) · [Offline verification](docs/reproduce.md#2-verify-the-archived-headline-scores)
 
 The four-task mean covers practical reasoning, activity continuation, structured instructions and arithmetic. It measures task performance under the recorded protocols. General classroom tutoring, Chinese, multi-turn teaching and long-context use need separate evaluation. [Capability boundaries and their causes](docs/model-card.md)
 
 ## Verify the result without a GPU or judge API
 
-After installation, recompute all published task/macro accuracies and DPO paired gain/loss counts from 29,664 archived scorer decisions:
+After installation, recompute all published task/macro accuracies and DPO paired gain/loss counts from 43,344 archived scorer decisions:
 
 ```sh
 python -m nlp_course.evidence --data-dir docs/hard-pairs-v3-results

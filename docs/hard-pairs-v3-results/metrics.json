@@ -2,6 +2,13 @@
   "results": {
     "public": {
       "scores": {
+        "chosen": {
+          "piqa": 69.69532100108815,
+          "hellaswag": 51.94184425413264,
+          "ifeval": 19.408502772643253,
+          "gsm8k": 32.80381254964257,
+          "mean": 43.46237014437665
+        },
         "sft": {
           "piqa": 69.96735582154515,
           "hellaswag": 52.2903804023103,
@@ -50,6 +57,76 @@
         "ci95": [
           -0.35462822448859954,
           0.6604998449439023
+        ]
+      },
+      "chosen_vs_sft": {
+        "pp": -0.029136860660720743,
+        "tasks": {
+          "piqa": {
+            "pp": -0.2720348204570185,
+            "gained": 27,
+            "lost": 32,
+            "n": 1838
+          },
+          "hellaswag": {
+            "pp": -0.3485361481776538,
+            "gained": 94,
+            "lost": 129,
+            "n": 10042
+          },
+          "ifeval": {
+            "pp": -0.36968576709796674,
+            "gained": 20,
+            "lost": 22,
+            "n": 541
+          },
+          "gsm8k": {
+            "pp": 0.8737092930897538,
+            "gained": 98,
+            "lost": 87,
+            "n": 1259
+          }
+        },
+        "passed": false,
+        "lower": -1.0304047623602723,
+        "ci95": [
+          -0.8551084637092192,
+          0.7957591150027522
+        ]
+      },
+      "chosen_vs_dpo": {
+        "pp": -0.18076533197718447,
+        "tasks": {
+          "piqa": {
+            "pp": 0.0,
+            "gained": 27,
+            "lost": 27,
+            "n": 1838
+          },
+          "hellaswag": {
+            "pp": -0.4082852021509659,
+            "gained": 90,
+            "lost": 131,
+            "n": 10042
+          },
+          "ifeval": {
+            "pp": -1.1090573012939002,
+            "gained": 18,
+            "lost": 24,
+            "n": 541
+          },
+          "gsm8k": {
+            "pp": 0.7942811755361397,
+            "gained": 107,
+            "lost": 97,
+            "n": 1259
+          }
+        },
+        "passed": false,
+        "lower": -1.1986846812083007,
+        "ci95": [
+          -1.016889031932461,
+          0.654071416787529
         ]
       }
     },
@@ -178,5 +255,72 @@
       "path": "outputs/hard-pairs-v3/chosen-8e-05/step-32",
       "sha": "94fab5f7454dc8b976e8b5a14c9be83880036948c9f222eb3223e40466a13cf9"
     }
+  },
+  "public_generation_diagnostics": {
+    "sft": {
+      "ifeval": {
+        "n": 541,
+        "truncated": 40
+      },
+      "gsm8k": {
+        "n": 1259,
+        "truncated": 22
+      }
+    },
+    "dpo": {
+      "ifeval": {
+        "n": 541,
+        "truncated": 40
+      },
+      "gsm8k": {
+        "n": 1259,
+        "truncated": 23
+      }
+    },
+    "chosen": {
+      "ifeval": {
+        "n": 541,
+        "truncated": 37
+      },
+      "gsm8k": {
+        "n": 1259,
+        "truncated": 14
+      }
+    }
+  },
+  "public_control_runtime": {
+    "seconds": 7049.691890499962,
+    "torch": "2.9.0+cu128",
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "config": "28df28e3e71ffb3d390e80ba835ff7b17e813a8162da149f118aa1850dd6a9c9",
+    "status": "completed",
+    "environment": {
+      "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+      "packages": {
+        "torch": "2.9.0+cu128",
+        "transformers": "5.9.0",
+        "peft": "0.21.3",
+        "accelerate": "1.11.0",
+        "tokenizers": "0.22.1",
+        "huggingface-hub": "1.16.1",
+        "safetensors": "0.6.2",
+        "numpy": "2.3.3"
+      },
+      "ifeval_registry_revision": "ea46419a93fb390e8f694f7c6c64c1e684487c9d",
+      "ifeval_files_sha256": {
+        "instructions.py": "8d9829afc260ea0c76ec84b9185e9aa2f54b43e5a2d731618a7b8dfad17c8140",
+        "instructions_registry.py": "89154cb957680817371f24c70f13e4c62f6128ec99856904bb1592a5ad59e1e3",
+        "instructions_utils.py": "d3c19a046cc0154bb08a91757ceef49ce446879efdf6fb47e137431c976abeef",
+        "main.py": "a409f4cc640f5409435c092fdf670857e13b5c600597fd0a26800486721a206b"
+      },
+      "scorer_support": "Local langdetect and NLTK source copies; distribution metadata unavailable.",
+      "scorer_support_sha256": {
+        "langdetect/detector.py": "5c4dfb2e39b54284fb34c6edf8bd6c6a24f5c85f851f5a415ab050b3b1e7ff12",
+        "langdetect/detector_factory.py": "b42df21f2d8ba69046ea4da089dd3603be80d4a524749ce4f2d50e03c4b89ce2",
+        "nltk/VERSION": "b43b810226c9625fdb0d7aad91c019a8423b40c4a3d7a80562c3725ee7df7919"
+      }
+    },
+    "source_revision": "ed1291813f2cb9134e51908880406c614c571bd5",
+    "completed_at": "2026-12-08T01:27:27.873290+08:00"
   }
 }

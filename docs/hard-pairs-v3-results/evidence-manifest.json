@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "scope": "Archived scorer outcomes: aggregate and paired-count verification, not independent answer rescoring.",
-  "rows": 29664,
-  "sha256": "8ed0d647ff1d4a4acc90d0a6708f5e0872b22fb8cc9e3edeb0b4efa9374f3019",
-  "metrics_sha256": "dd8806bd8753810ec47603ae05881e1f769c392a289df332b6c1567e83ba74a2",
+  "rows": 43344,
+  "sha256": "914e6f427cb3cd8eae4cdcea74bb21a97818385b6cedd9a42cd31e80191b3b33",
+  "metrics_sha256": "3e83bc0f4ad0c7b83f2d8fce912cb7718b531d1fcebdb5b66c4512fb3fe71d4e",
   "source": "outputs/hard-pairs-v3/{holdout,public}/{arm}/*/*.json",
   "training_seeds": [
     42
   ],
-  "public_control_available": false
+  "public_control_available": true
 }

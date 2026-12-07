@@ -4,7 +4,7 @@
 
 The controlled hard-pair results are based on training seed 42. Paired bootstrap intervals describe sampling variation across questions conditional on these fixed checkpoints. Increasing bootstrap draws does not measure variation across independent training runs.
 
-The strongest holdout arm is the correct-answer-only supervised control. Its public-suite evaluation is not complete. The updated public-evaluation command includes that control; until the run finishes, its public accuracy and confidence interval remain unavailable.
+On the full public suite, the control scored 43.46%: -0.03 percentage points versus SFT (paired 95% CI [-0.86, +0.80]) and -0.18 versus DPO (95% CI [-1.02, +0.65]). The paired interval does not establish a positive gain for these fixed checkpoints. All three arms used their preselected locked checkpoints and identical task panels/scoring settings on the RTX 3060. Existing SFT/DPO predictions were reused after their identities, scores and intervals were rechecked; only the missing control predictions were newly generated. These intervals describe question-sampling variation conditional on training seed 42; independent training-seed variation remains unmeasured.
 
 ## Follow-up training protocol
 
