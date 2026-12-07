@@ -2,6 +2,12 @@
 
 This follow-up used Qwen2.5-0.5B Base after one round of supervised fine-tuning (SFT). Each experimental branch started from the same SFT adapter. Seed 42 was used throughout. [Reproduction commands](../hard-pairs-v3.md)
 
+## Primary interpretation
+
+The chosen-answer supervised control produced the strongest measured holdout result: 52.73%, or +8.07 percentage points over the starting SFT. This gain has not yet been confirmed on the public suite or across independent training seeds. DPO's small and inconsistent benefit is retained as a finding, not promoted as a general improvement.
+
+[Verify archived outcomes on CPU](../reproduce.md#2-verify-the-archived-headline-scores) · [Reliability and pending experiments](../reliability.md)
+
 ## Training comparison
 
 The frozen SFT model supplied the errors for 511 preference pairs. For each selected pair, the model answered the prompt incorrectly and assigned the wrong answer a higher sequence log probability under the training encoding. The longer answer could contain at most 1.5 times as many tokens as the shorter answer.

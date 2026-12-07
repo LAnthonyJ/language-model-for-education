@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "Archived scorer outcomes: aggregate and paired-count verification, not independent answer rescoring.",
+  "rows": 29664,
+  "sha256": "8ed0d647ff1d4a4acc90d0a6708f5e0872b22fb8cc9e3edeb0b4efa9374f3019",
+  "metrics_sha256": "dd8806bd8753810ec47603ae05881e1f769c392a289df332b6c1567e83ba74a2",
+  "source": "outputs/hard-pairs-v3/{holdout,public}/{arm}/*/*.json",
+  "training_seeds": [
+    42
+  ],
+  "public_control_available": false
+}

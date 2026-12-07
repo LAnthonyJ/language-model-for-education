@@ -2,6 +2,10 @@
 
 The starting adapter is the selected SFT step 64 of the completion-boundary experiment. Each candidate starts afresh from that adapter. Standard DPO uses a frozen copy's reference scores precomputed before the optimizer steps and the original sigmoid preference loss with beta 0.1. The separate chosen-only control uses the same shuffled rows and learning-rate grid.
 
+## Reproduction readiness
+
+See [run, verify, or reproduce](reproduce.md) for a fresh-clone CPU path, saved-outcome checks and an explicit inventory of the historical inputs/weights still required for GPU reproduction. Full training is not yet reproducible from a clone alone. Public evaluation now includes the chosen-only control by default; use `--public-arms sft dpo` only to deliberately reproduce the earlier two-arm setup. `--config PATH` supports a separately restored input configuration.
+
 ## Reproduction
 
 Restore the input directories in [the configuration](../configs/hard-pairs-v3.json), including the verified v2 return. Set `PROGRESSION_BASE` to the pinned local Qwen Base snapshot. Use the existing SmolLM2 preparation environment for the first command and a BF16 CUDA training environment with a compatible PEFT reader for the remaining commands. For public instruction grading, expose the pinned LightEval instruction registry, langdetect and NLTK English punkt resources as in [the public experiment](progression.md).

@@ -2,7 +2,32 @@
 
 [![CPU tests](https://github.com/LAnthonyJ/language-model-for-education/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LAnthonyJ/language-model-for-education/actions/workflows/tests.yml)
 
-This project grew out of five NLP coursework implementations. You can inspect a causal attention mask on a CPU, train and merge a low-rank adapter, or follow a controlled experiment that tests whether direct preference optimization (DPO) improves a supervised Qwen2.5-0.5B checkpoint.
+A small-model research project on **verifiable English educational task adaptation**: implement NLP components, audit training data and tokenization, and compare supervised and preference-based updates on Qwen2.5-0.5B.
+
+[Model scope and limitations](docs/model-card.md) · [Run / verify / reproduce](docs/reproduce.md) · [Measurement reliability](docs/reliability.md) · [My contributions](docs/contributions.md)
+
+## Main finding: supervision helped more than DPO on this holdout
+
+Starting from the same SFT checkpoint, the correct-answer-only supervised continuation improved four-task holdout accuracy from **44.66% to 52.73% (+8.07 percentage points)**. Standard DPO reached **45.57% (+0.91 points)**. Both branches used the same learning-rate grid and maximum update budget; checkpoints were selected using development data before opening the holdout.
+
+| Four-task macro accuracy | Starting SFT | Standard DPO | Correct-answer-only control |
+| --- | ---: | ---: | ---: |
+| New holdout · 768 prompts | 44.66% | 45.57% | **52.73%** |
+| Public suite · 13,680 prompts | 43.49% | 43.64% | **Not yet evaluated** |
+
+DPO's holdout gain was below the prespecified one-point target. Its public-suite change was +0.15 points with paired 95% interval [-0.35,+0.66]. The supervised control's stronger result is currently restricted to this holdout and seed 42. The public evaluation runner now supports the control, but no missing result is inferred. [Controlled comparison](docs/hard-pairs-v3-results/README.md) · [Published metrics](docs/hard-pairs-v3-results/metrics.json) · [Offline verification](docs/reproduce.md#2-verify-the-archived-headline-scores)
+
+The four-task mean covers practical reasoning, activity continuation, structured instructions and arithmetic. It measures task performance under the recorded protocols. General classroom tutoring, Chinese, multi-turn teaching and long-context use need separate evaluation. [Capability boundaries and their causes](docs/model-card.md)
+
+## Verify the result without a GPU or judge API
+
+After installation, recompute all published task/macro accuracies and DPO paired gain/loss counts from 29,664 archived scorer decisions:
+
+```sh
+python -m nlp_course.evidence --data-dir docs/hard-pairs-v3-results
+```
+
+This checks saved outcomes and hashes; independent answer rescoring and full training reproduction are separate steps. [Three reproduction levels and missing assets](docs/reproduce.md)
 
 ## Can a future token change an earlier output?
 
@@ -29,19 +54,6 @@ print((before[:, :3] - after[:, :3]).abs().max().item())  # 0.0
 
 Try replacing `mask = causal_mask(4)` with `mask = None` and rerun the example. The assertion fails because earlier positions can now attend to the changed token. [Attention implementation](src/nlp_course/transformer.py) · [Mask regression tests](tests/test_components.py)
 
-## Does DPO improve a small language model?
-
-Starting from the same supervised fine-tuning (SFT) checkpoint, I compared two updates. Standard DPO trained on 511 pairs of correct answers and model errors. A supervised control saw the same prompts and only the correct answers. Both branches had the same learning-rate grid and maximum update budget. Checkpoints were selected on development data before opening the holdout.
-
-| Four-task mean accuracy | Starting SFT | Standard DPO | Correct-answer-only control | DPO gain over SFT, paired 95% CI |
-| --- | ---: | ---: | ---: | --- |
-| New holdout · 768 prompts | 44.66% | 45.57% | **52.73%** | +0.91 pp [+0.13, +1.82] |
-| Public suite · 13,680 prompts | 43.49% | 43.64% | Not evaluated | +0.15 pp [−0.35, +0.66] |
-
-DPO answered seven more holdout prompts correctly than SFT. That fell one prompt short of the prespecified one-percentage-point target. On the public suite, the interval included zero. The strongest holdout result came from the supervised control. [Experiment report](docs/hard-pairs-v3-results/README.md) · [Scoring data](docs/hard-pairs-v3-results/metrics.json) · [Training code](src/nlp_course/hard_pairs.py)
-
-An earlier audit explains why the tokenization details matter. Splitting a jointly encoded prompt and answer at the separately measured prompt length could drop the answer's first character. Replaying the repaired encoding restored 643 instruction demonstrations and 136 preferred answers. [Audit implementation](src/nlp_course/progression_audit.py) · [Boundary tests](tests/test_completion_v2.py) · [Repair experiment](docs/progression-v2-results/README.md)
-
 ## Read the implementations
 
 | Question | Source | Evidence |
@@ -67,4 +79,4 @@ The CPU demo runs one Transformer backward pass and 80 LoRA optimizer steps on s
 
 ## Project history
 
-The [coursework archive](coursework/) contains the five original submissions. The maintained package, tests, and reports were developed with AI assistance. Earlier experiments document how code and math scoring were repaired and how six Qwen checkpoints compared on public small-model benchmarks. [Provenance](docs/provenance.md) · [Scoring repairs](docs/repair-results/README.md) · [Public benchmark study](docs/smollm2-results/README.md)
+The [coursework archive](coursework/) contains the five original submissions. Research responsibilities and owner-confirmed contributions are documented in [contributions](docs/contributions.md); repository engineering, review and documentation also used AI assistance. Earlier experiments document how code and math scoring were repaired and how six Qwen checkpoints compared on public small-model benchmarks. [Provenance](docs/provenance.md) · [Scoring repairs](docs/repair-results/README.md) · [Public benchmark study](docs/smollm2-results/README.md)

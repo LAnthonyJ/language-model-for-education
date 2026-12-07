@@ -315,7 +315,7 @@ def run(cfg):
         print(split, result, flush=True)
 
 
-def public(cfg):
+def public(cfg, arms=("sft", "dpo", "chosen")):
     from langdetect import DetectorFactory
 
     DetectorFactory.seed = cfg["seed"]
@@ -330,28 +330,34 @@ def public(cfg):
             raise ValueError("Public panel changed")
         panels.extend(panel)
     predictions = {}
-    for k in ("sft", "dpo"):
+    if set(arms) not in ({"sft", "dpo"}, {"sft", "dpo", "chosen"}):
+        raise ValueError("Public comparison requires SFT and DPO, with optional chosen-only control")
+    for k in arms:
         adapter = Path(locked[k]["path"])
         if weights(adapter, cfg) != locked[k]["sha"]:
             raise ValueError("Locked adapter changed")
         predictions[k] = predict(cfg, adapter, panels, root / "public" / k)
-    freeze(
-        root / "public/results.json",
-        {
-            "scores": {k: scores(v) for k, v in predictions.items()},
-            "dpo": compare(predictions["sft"], predictions["dpo"], 1, True),
-        },
-    )
+    result = {
+        "scores": {k: scores(v) for k, v in predictions.items()},
+        "dpo": compare(predictions["sft"], predictions["dpo"], 1, True),
+    }
+    if "chosen" in predictions:
+        result["chosen_vs_sft"] = compare(predictions["sft"], predictions["chosen"], 0, True)
+        result["chosen_vs_dpo"] = compare(predictions["dpo"], predictions["chosen"], 0, True)
+    freeze(root / "public/results.json", result)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["prepare", "collect", "run", "public"])
+    parser.add_argument("--config", default="configs/hard-pairs-v3.json")
+    parser.add_argument("--public-arms", nargs="+", choices=["sft", "dpo", "chosen"],
+                        default=["sft", "dpo", "chosen"])
     args = parser.parse_args()
-    cfg = read("configs/hard-pairs-v3.json")
+    cfg = read(args.config)
     if args.command == "collect":
         collect(cfg, Path(cfg["returned"]) / "sft/step-64")
     elif args.command == "public":
-        public(cfg)
+        public(cfg, args.public_arms)
     else:
         (prepare if args.command == "prepare" else run)(cfg)

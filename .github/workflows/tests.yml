@@ -122,6 +122,7 @@ jobs:
       - name: Run offline examples
         run: |
           python examples/cpu_demo.py | tee outputs/cpu-demo.json
+          python -m nlp_course.evidence | tee outputs/evidence-report.json
           python -m nlp_course.evaluation examples/toy_predictions.jsonl --output outputs/toy-report.json | tee outputs/evaluation.log
 
       - name: Validate example outputs and write job summary
